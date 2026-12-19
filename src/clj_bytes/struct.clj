@@ -229,6 +229,12 @@
   (reify Closeable
     (close [_] (close-fn))))
 
+(defn mk-null-stream
+  "Make null stream."
+  []
+  {:input-stream (InputStream/nullInputStream)
+   :output-stream (OutputStream/nullOutputStream)})
+
 (defn copy
   "Copy from input stream to output stream."
   [^InputStream is ^OutputStream os]
@@ -252,12 +258,6 @@
     (.fork scope ^Runnable #(copy (:input-stream client) (:output-stream server)))
     (.fork scope ^Runnable #(copy (:input-stream server) (:output-stream client)))
     (.join scope)))
-
-(defn mk-null-stream
-  "Make null stream, read nothing and discard all written."
-  []
-  {:input-stream (InputStream/nullInputStream)
-   :output-stream (OutputStream/nullOutputStream)})
 
 (defn sim-conn
   "Simulate connection on internal pipe stream."

@@ -9,7 +9,13 @@
 
 (set! clojure.core/*warn-on-reflection* true)
 
-;;; frame
+(def websocket-uuid
+  "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
+
+(defn websocket-key->accept
+  "Get accept from key."
+  ^String [^String key]
+  (-> (str key websocket-uuid) b/str->bytes crypto/sha1 b/bytes->base64))
 
 (def st-ws-frame
   (-> (WSFrame$IOStruct.)
@@ -58,13 +64,3 @@
      :arclose? arclose?
      :write-fn write-fn
      :read-fn read-fn}))
-
-;;; handshake
-
-(def websocket-uuid
-  "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
-
-(defn websocket-key->accept
-  "Get accept from key."
-  ^String [^String key]
-  (-> (str key websocket-uuid) b/str->bytes crypto/sha1 b/bytes->base64))

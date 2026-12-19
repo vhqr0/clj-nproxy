@@ -49,7 +49,7 @@
 (defmethod server/edn->inbound-opts :multi [opts]
   (update opts :inbounds (partial mapv server/edn->inbound-opts)))
 
-;;; rand dispatch
+;;; rand
 
 (defmethod server/mk-outbound :rand-dispatch [{:keys [outbounds]} client callback]
   (server/mk-outbound (rand-nth outbounds) client callback))

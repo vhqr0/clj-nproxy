@@ -8,6 +8,11 @@
 
 (set! clojure.core/*warn-on-reflection* true)
 
+(defn get-host-addr
+  "Resolve host to address string."
+  ^String [^String host]
+  (.getHostAddress (InetAddress/getByName host)))
+
 (defn socket->input-stream
   "Get socket input stream."
   ^InputStream [^Socket socket]
@@ -122,8 +127,3 @@
   [^SSLSocket socket]
   (let [^SSLSession session (.getSession socket)]
     (.getPeerCertificates session)))
-
-(defn get-host-addr
-  "Resolve host to address string."
-  ^String [^String host]
-  (.getHostAddress (InetAddress/getByName host)))

@@ -35,8 +35,6 @@
     (let [type (case type "A" 1 "AAAA" 28)]
       (->> (get response "Answer") (keep #(when (= type (get % "type")) (get % "data")))))))
 
-;;; cache
-
 (defn mk-cache
   "Make ttl cache for doh responses."
   [ttl-ms]

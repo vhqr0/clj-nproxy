@@ -12,8 +12,6 @@
 
 (set! clojure.core/*warn-on-reflection* true)
 
-;;; http
-
 (defn as-string
   ^String [s]
   (if (or (keyword? s) (symbol? s))

@@ -33,8 +33,6 @@
    :host st-host
    :port st/st-ushort-be))
 
-;;; socks5
-
 (def st-auth-req
   (st/keys
    :ver st/st-ubyte
