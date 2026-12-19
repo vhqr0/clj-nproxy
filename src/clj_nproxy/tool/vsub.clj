@@ -6,7 +6,7 @@
             [clojure.data.json :as json]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
-            [clj-nproxy.http :as http]
+            [clj-bytes.struct.http :as http]
             [clj-nproxy.server :as server]
             [clj-nproxy.config :as config]
             clj-nproxy.cli)

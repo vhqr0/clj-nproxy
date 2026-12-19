@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_ws.core.java;
 
 import clj_bytes.struct.java.IIOStruct;
 import clj_bytes.struct.java.IOStructDataException;

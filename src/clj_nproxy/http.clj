@@ -3,105 +3,13 @@
   (:require [clojure.string :as str]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
-            [clj-java-crypto.core :as crypto]
+            [clj-bytes.struct.http :as http]
+            [clj-ws.core :as ws]
             [clj-nproxy.net :as net])
-  (:import [java.util.concurrent.locks ReentrantLock]
-           [java.io InputStream OutputStream ByteArrayInputStream SequenceInputStream]
-           [clj_nproxy.java WSFrame WSFrame$IOStruct]))
+  (:import [java.io InputStream OutputStream ByteArrayInputStream SequenceInputStream]
+           [clj_ws.core.java WSFrame]))
 
 (set! clojure.core/*warn-on-reflection* true)
-
-(defn unpack-header
-  "Unpack text to header kv."
-  [^String s]
-  (let [kv (str/split s #":" 2)]
-    (if (= 2 (count kv))
-      (let [[k v] kv]
-        [(str/lower-case (str/trim k)) (str/trim v)])
-      (throw (ex-info "invalid header" {:reason ::invalid-header :header s})))))
-
-(defn unpack-http
-  "Unpack text (before \r\n\r\n) to http."
-  [^String s]
-  (let [lines (str/split s #"\r\n" -1)
-        first-line (first lines)
-        headers (->> (rest lines) (map unpack-header) (into {}))]
-    [first-line headers]))
-
-(defn pack-http
-  "Pack http (before \r\n\r\n) to text."
-  ^String [first-line headers]
-  (let [lines (->> headers (map (fn [[k v]] (str k ": " v))))]
-    (->> (cons first-line lines) (str/join "\r\n"))))
-
-(defn unpack-reqline
-  "Unpack request line."
-  [^String s]
-  (let [sp (str/split s #"\s+" 3)]
-    (if (= 3 (count sp))
-      sp
-      (throw (ex-info "invalid request line" {:reason ::invalid-reqline :reqline s})))))
-
-(defn unpack-req
-  "Unpack request."
-  [^String s]
-  (let [[first-line headers] (unpack-http s)
-        [method path version] (unpack-reqline first-line)]
-    {:method method :path path :version version :headers headers}))
-
-(defn pack-req
-  "Pack request."
-  ^String [{:keys [method path version headers]
-            :or {method "GET" path "/" version "HTTP/1.1"}}]
-  (pack-http (format "%s %s %s" method path version) headers))
-
-(defn unpack-respline
-  "Unpack response line."
-  [^String s]
-  (let [sp (str/split s #"\s+" 3)]
-    (if (= 3 (count sp))
-      sp
-      (throw (ex-info "invalid response line" {:reason ::invalid-respline :respline s})))))
-
-(defn unpack-resp
-  "Unpack response."
-  [^String s]
-  (let [[first-line headers] (unpack-http s)
-        [version status reason] (unpack-respline first-line)]
-    {:version version :status status :reason reason :headers headers}))
-
-(defn pack-resp
-  "Pack response."
-  ^String [{:keys [version status reason headers]
-            :or {version "HTTP/1.1" status "200" reason "OK"}}]
-  (pack-http (format "%s %s %s" version status reason) headers))
-
-(def st-http-req
-  (-> (st/->st-line "\r\n\r\n")
-      (st/wrap unpack-req pack-req)))
-
-(def st-http-resp
-  (-> (st/->st-line "\r\n\r\n")
-      (st/wrap unpack-resp pack-resp)))
-
-(def hostport-re #"^([^:]+)(:(\d+))?$")
-(def bracketed-hostport-re #"^\[([^\[\]]+)\](:(\d+))?$")
-
-(defn unpack-hostport
-  "Unpack host port."
-  [^String s]
-  (let [re (if (= \[ (first s)) bracketed-hostport-re hostport-re)]
-    (if-let [matches (re-matches re s)]
-      (let [host (get matches 1)
-            port (some-> (get matches 3) parse-long)]
-        [host port])
-      (throw (ex-info "invalid hostport" {:reason ::invalid-hostport :hostport s})))))
-
-(defn pack-hostport
-  "Pack host port."
-  ^String [host port]
-  (let [fmt (if (str/index-of host ":") "[%s]:%d" "%s:%d")]
-    (format fmt host port)))
 
 (defn valid-version
   "Valid request/response version."
@@ -140,26 +48,26 @@
 
 (defmethod net/mk-proxy-client :http [server {:keys [headers]} host port callback]
   (let [{is :input-stream os :output-stream} server
-        hostport (pack-hostport host port)
+        hostport (http/pack-hostport host port)
         headers (merge {"host" hostport} headers)]
-    (st/write-struct st-http-req os {:method "CONNECT" :path hostport :headers headers})
+    (st/write-struct http/st-http-req os {:method "CONNECT" :path hostport :headers headers})
     (st/flush os)
-    (let [resp (-> (st/read-struct st-http-resp is) valid-version (valid-status "200"))]
+    (let [resp (-> (st/read-struct http/st-http-resp is) valid-version (valid-status "200"))]
       (callback (assoc server :http/resp resp)))))
 
 (defmethod net/mk-proxy-server :http [client _opts callback]
   (let [{is :input-stream os :output-stream} client
-        {:keys [method] :as req} (-> (st/read-struct st-http-req is) valid-version)]
+        {:keys [method] :as req} (-> (st/read-struct http/st-http-req is) valid-version)]
     (if (= "connect" (str/lower-case method))
       ;; connect
       (let [{:keys [path]} req
-            [host port] (unpack-hostport path)]
-        (st/write-struct st-http-resp os {:headers {"connection" "close"}})
+            [host port] (http/unpack-hostport path)]
+        (st/write-struct http/st-http-resp os {:headers {"connection" "close"}})
         (st/flush os)
         (callback (assoc client :http/req req :host host :port (or port 443))))
       ;; get, post, ...
       (let [{:keys [headers]} req
-            [host port] (or (some-> (get headers "host") unpack-hostport)
+            [host port] (or (some-> (get headers "host") http/unpack-hostport)
                             (throw (ex-info "no hostport" {:reason ::no-hostport})))
             ;; remove proxy- headers
             headers (->> headers
@@ -167,72 +75,14 @@
                           (fn [[k _v]]
                             (str/starts-with? k "proxy-")))
                          (into {}))
-            req-bytes (st/pack st-http-req (assoc req :headers headers))
+            req-bytes (st/pack http/st-http-req (assoc req :headers headers))
             req-is (ByteArrayInputStream. req-bytes)
             is (SequenceInputStream. req-is is)]
         (callback (assoc client :input-stream is :http/req req :host host :port (or port 80)))))))
 
 ;;; websocket
 
-;;;; frame
-
-(def st-ws-frame
-  (-> (WSFrame$IOStruct.)
-      (st/wrap
-       (fn [^WSFrame frame]
-         {:op (.op frame) :fin? (.fin frame) :mask (.mask frame) :data (.data frame)})
-       (fn [{:keys [op fin? mask data]}]
-         (WSFrame. (int op) (boolean fin?) mask data)))))
-
-(defn mk-websocket
-  "Make websocket."
-  [stream mask?]
-  (let [{is :input-stream os :output-stream} stream
-        ^ReentrantLock lock (ReentrantLock.)
-        awclose? (atom false)
-        arclose? (atom false)
-        write-fn (fn [{:keys [op] :as frame}]
-                   (when-not @awclose?
-                     (.lock lock)
-                     (try
-                       (when-not @awclose?
-                         (when (= op WSFrame/OP_CLOSE)
-                           (reset! awclose? true))
-                         (st/write-struct st-ws-frame os (merge frame {:mask (when mask? (b/rand 4))}))
-                         (st/flush os))
-                       (finally
-                         (.unlock lock)))))
-        read-fn (fn []
-                  (when-not @arclose?
-                    (loop []
-                      (let [{:keys [op fin? data] :as frame} (st/read-struct st-ws-frame is)]
-                        (condp = op
-                          WSFrame/OP_CLOSE (do
-                                             (reset! arclose? true)
-                                             nil)
-                          WSFrame/OP_PING (do
-                                            (write-fn {:op WSFrame/OP_PONG :fin? fin? :data data})
-                                            (recur))
-                          WSFrame/OP_PONG (recur)
-                          WSFrame/OP_CONTINUATION frame
-                          WSFrame/OP_TEXT frame
-                          WSFrame/OP_BINARY frame
-                          (throw (ex-info "invalid op" {:reason ::invalid-op :op op})))))))]
-    {:stream stream
-     :awclose? awclose?
-     :arclose? arclose?
-     :write-fn write-fn
-     :read-fn read-fn}))
-
 ;;;; handshake
-
-(def websocket-uuid
-  "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
-
-(defn websocket-key->accept
-  "Get accept from key."
-  ^String [^String key]
-  (-> (str key websocket-uuid) b/str->bytes crypto/sha1 b/bytes->base64))
 
 (defn mk-client-websocket
   "Make client websocket."
@@ -245,32 +95,32 @@
                   "connection" "upgrade"
                   "sec-websocket-key" (b/bytes->base64 (b/rand 16))
                   "sec-websocket-version" "13"})]
-    (st/write-struct st-http-req os {:path path :headers headers})
+    (st/write-struct http/st-http-req os {:path path :headers headers})
     (st/flush os)
-    (let [resp (-> (st/read-struct st-http-resp is)
+    (let [resp (-> (st/read-struct http/st-http-resp is)
                    valid-version
                    (valid-status "101")
                    (valid-connection "websocket"))]
-      (merge (mk-websocket server true) {:http-resp resp}))))
+      (merge (ws/mk-websocket server true) {:http-resp resp}))))
 
 (defn mk-server-websocket
   "Make server websocket."
   [client opts]
   (let [{is :input-stream os :output-stream} client
         {:keys [headers]} opts
-        req (-> (st/read-struct st-http-req is)
+        req (-> (st/read-struct http/st-http-req is)
                 valid-version
                 (valid-method "get")
                 (valid-connection "websocket"))
-        accept (-> req (get-in [:headers "sec-websocket-key"]) websocket-key->accept)
+        accept (-> req (get-in [:headers "sec-websocket-key"]) ws/websocket-key->accept)
         headers (merge
                  headers
                  {"upgrade" "websocket"
                   "connection" "upgrade"
                   "sec-websocket-accept" accept})]
-    (st/write-struct st-http-resp os {:status "101" :reason "Switching Protocols" :headers headers})
+    (st/write-struct http/st-http-resp os {:status "101" :reason "Switching Protocols" :headers headers})
     (st/flush os)
-    (merge (mk-websocket client false) {:http-req req})))
+    (merge (ws/mk-websocket client false) {:http-req req})))
 
 ;;;; stream
 
