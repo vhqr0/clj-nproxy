@@ -19,5 +19,3 @@
   (is (sim-agreement crypto/secp521r1-gen crypto/secp521r1-agreement ecf/secp521r1-pub->bytes ecf/bytes->secp521r1-pub))
   (is (sim-agreement crypto/x25519-gen crypto/x25519-agreement ecf/x25519-pub->bytes ecf/bytes->x25519-pub))
   (is (sim-agreement crypto/x448-gen crypto/x448-agreement ecf/x448-pub->bytes ecf/bytes->x448-pub)))
-
-
