@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_java_http.websocket.java;
 
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
