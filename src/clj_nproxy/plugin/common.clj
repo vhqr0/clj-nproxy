@@ -2,19 +2,10 @@
   "Common inbound/outbound impl."
   (:require [clojure.string :as str]
             [clj-bytes.struct :as st]
-            [clj-java-socket.core :as socket]
             [clj-nproxy.server :as server])
   (:import [java.util.logging Logger Level]))
 
 (set! clojure.core/*warn-on-reflection* true)
-
-;;; socket
-
-(defmethod server/mk-outbound :direct [_opts {:keys [host resolved-host port]} callback]
-  (socket/mk-client {:host (or resolved-host host) :port port} callback))
-
-(defmethod server/resolve :system [_opts host]
-  (socket/get-host-addr host))
 
 ;;; block
 

@@ -5,10 +5,10 @@
             clj-nproxy.plugin.common
             clj-nproxy.plugin.java-socket
             clj-nproxy.plugin.java-http
-            clj-nproxy.plugin.http
             clj-nproxy.plugin.socks5
             clj-nproxy.plugin.trojan
             clj-nproxy.plugin.vmess
+            clj-nproxy.plugin.http
             clj-nproxy.plugin.tls13))
 
 (set! clojure.core/*warn-on-reflection* true)
