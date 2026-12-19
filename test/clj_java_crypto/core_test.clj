@@ -3,8 +3,6 @@
             [clj-bytes.core :as b]
             [clj-java-crypto.core :as crypto]))
 
-(set! clojure.core/*warn-on-reflection* true)
-
 (defn sim-sign-verify
   "Simulate sign and verify."
   [gen-fn sign-fn verify-fn data]

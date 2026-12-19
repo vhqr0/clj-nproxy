@@ -18,6 +18,7 @@
            (b/bytes->hex (test-read-fn 4))))))
 
 (defn sim-vmess
+  "Simulate vmess connection."
   [opts]
   (let [id (vmess/->id (str (random-uuid)))]
     (st/sim-conn

@@ -9,7 +9,10 @@
               (fn [server]
                 (server/mk-proxy-client server {:type :socks5} "example.com" 80 (fn [_])))
               (fn [client]
-                (server/mk-proxy-server client {:type :socks5} (fn [_]))))))
+                (server/mk-proxy-server
+                 client {:type :socks5}
+                 (fn [{:keys [host port]}]
+                   (assert (= ["example.com" 80] [host port]))))))))
   (is (some? (st/sim-conn
               (fn [server]
                 (server/mk-proxy-client
@@ -20,4 +23,17 @@
                 (server/mk-proxy-server
                  client
                  {:type :socks5 :auth {:username "user" :password "pwd"}}
-                 (fn [_])))))))
+                 (fn [{:keys [host port]}]
+                   (assert (= ["example.com" 80] [host port]))))))))
+  (is (thrown? Exception
+               (st/sim-conn
+                (fn [server]
+                  (server/mk-proxy-client
+                   server
+                   {:type :socks5 :auth {:username "user" :password "pwd"}}
+                   "example.com" 80 (fn [_])))
+                (fn [client]
+                  (server/mk-proxy-server
+                   client
+                   {:type :socks5 :auth {:username "user" :password "bad"}}
+                   (fn [_])))))))

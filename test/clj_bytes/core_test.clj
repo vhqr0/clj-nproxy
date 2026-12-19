@@ -6,7 +6,7 @@
   (is (= [1 2 3 2 3 4]
          (seq (b/cat (byte-array [1 2 3]) (byte-array [2 3 4]))))))
 
-(deftest reserve-test
+(deftest reverse-test
   (is (= [3 2 1]
          (seq (b/reverse (byte-array [1 2 3]))))))
 
