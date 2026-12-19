@@ -3,7 +3,7 @@
   https://www.rfc-editor.org/rfc/rfc8446"
   (:require [clojure.set :as set]
             [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.crypto.ecformat :as ecf]
             [clj-nproxy.crypto.keystore :as ks])

@@ -1,7 +1,7 @@
 (ns clj-nproxy.http-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
             [clj-nproxy.http :as http]))
 

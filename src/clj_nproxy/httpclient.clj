@@ -3,7 +3,7 @@
   (:require [clojure.core.cache.wrapped :as cachew]
             [clojure.data.json :as json]
             [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.net :as net])
   (:import [java.util Optional]
            [java.util.concurrent CompletableFuture BlockingQueue LinkedBlockingQueue]

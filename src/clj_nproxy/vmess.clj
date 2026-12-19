@@ -4,7 +4,7 @@
   - vmess aead: https://github.com/v2fly/v2fly-github-io/issues/20/"
   (:require [clojure.string :as str]
             [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.net :as net])
   (:import [java.util.zip CRC32]

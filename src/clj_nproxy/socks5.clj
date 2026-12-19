@@ -2,7 +2,7 @@
   "Socks5 and trojan proxy impl.
   trojan: https://trojan-gfw.github.io/trojan/protocol"
   (:require [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.net :as net])
   (:import [java.net InetAddress]))

@@ -1,7 +1,7 @@
 (ns clj-nproxy.server
   "Proxy server."
   (:require [clojure.string :as str]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.net :as net])
   (:import [java.util.logging Logger Level]
            [java.io InputStream OutputStream]))

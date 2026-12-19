@@ -1,5 +1,8 @@
 package clj_nproxy.java;
 
+import clj_bytes.struct.java.IIOStruct;
+import clj_bytes.struct.java.IOStructDataException;
+import clj_bytes.struct.java.IOStructEOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

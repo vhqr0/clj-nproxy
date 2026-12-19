@@ -1,6 +1,6 @@
 (ns clj-nproxy.experiment.unix
   "Unix domain socket net impl."
-  (:require [clj-nproxy.struct :as st]
+  (:require [clj-bytes.struct :as st]
             [clj-nproxy.net :as net])
   (:import [java.io InputStream OutputStream BufferedInputStream BufferedOutputStream]
            [java.nio.channels Channels SocketChannel ServerSocketChannel]

@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_bytes.struct.java;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

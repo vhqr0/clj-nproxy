@@ -1,6 +1,6 @@
 (ns clj-nproxy.socks5-test
   (:require [clojure.test :refer [deftest is]]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
             [clj-nproxy.socks5 :as socks5]))
 

@@ -1,10 +1,10 @@
-(ns clj-nproxy.struct
+(ns clj-bytes.struct
   "Structure IO utils."
   (:refer-clojure :exclude [flush keys])
   (:require [clj-bytes.core :as b])
   (:import [java.util.concurrent StructuredTaskScope StructuredTaskScope$Joiner]
            [java.io Closeable InputStream OutputStream BufferedInputStream BufferedOutputStream PipedInputStream PipedOutputStream]
-           [clj_nproxy.java
+           [clj_bytes.struct.java
             IIOStruct
             IOStructWrap IOStructKeys IOStructKeys$KeyStruct IOStructTuple IOStructColl IOStructVarColl
             IOStructNull IOStructByte IOStructUByte

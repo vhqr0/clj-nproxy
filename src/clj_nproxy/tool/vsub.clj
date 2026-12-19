@@ -5,7 +5,7 @@
   (:require [clojure.string :as str]
             [clojure.data.json :as json]
             [clj-bytes.core :as b]
-            [clj-nproxy.struct :as st]
+            [clj-bytes.struct :as st]
             [clj-nproxy.http :as http]
             [clj-nproxy.server :as server]
             [clj-nproxy.config :as config]

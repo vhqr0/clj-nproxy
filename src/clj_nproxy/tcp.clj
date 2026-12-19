@@ -1,6 +1,6 @@
 (ns clj-nproxy.tcp
   "TCP net impl."
-  (:require [clj-nproxy.struct :as st]
+  (:require [clj-bytes.struct :as st]
             [clj-nproxy.net :as net])
   (:import [java.io InputStream OutputStream BufferedInputStream BufferedOutputStream]
            [java.net InetAddress InetSocketAddress Socket ServerSocket]

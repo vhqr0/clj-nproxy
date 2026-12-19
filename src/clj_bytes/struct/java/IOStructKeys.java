@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_bytes.struct.java;
 
 import clojure.lang.IFn;
 import clojure.lang.IPersistentMap;
