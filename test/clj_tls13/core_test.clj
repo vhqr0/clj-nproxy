@@ -1,10 +1,10 @@
-(ns clj-nproxy.experiment.tls13-test
+(ns clj-tls13.core-test
   (:require [clojure.test :refer [deftest testing is]]
             [clojure.java.io :as io]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-java-crypto.keystore :as ks]
-            [clj-nproxy.experiment.tls13 :as tls13]))
+            [clj-tls13.core :as tls13]))
 
 (deftest uint24-test
   (is (= [0 0 1]

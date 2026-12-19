@@ -1,4 +1,4 @@
-(ns clj-nproxy.experiment.tls13
+(ns clj-tls13.core
   "TLS 1.3 impl.
   https://www.rfc-editor.org/rfc/rfc8446"
   (:require [clojure.set :as set]
