@@ -1,6 +1,5 @@
 (ns clj-java-crypto.core
   "Java crypto wrapper."
-  (:require [clj-bytes.core :as b])
   (:import [java.security MessageDigest Signature PublicKey PrivateKey KeyPair KeyPairGenerator AlgorithmParameters]
            [java.security.spec AlgorithmParameterSpec NamedParameterSpec ECGenParameterSpec ECParameterSpec RSAKeyGenParameterSpec PSSParameterSpec MGF1ParameterSpec]
            [java.security.interfaces ECPublicKey XECPublicKey EdECPublicKey RSAPublicKey]
@@ -159,22 +158,6 @@
              (.init pri)
              (.doPhase pub true))]
     (.generateSecret ka)))
-
-(defn sim-sign-verify
-  "Simulate sign and verify."
-  [gen-fn sign-fn verify-fn data]
-  (let [[pri pub] (gen-fn)
-        sig (sign-fn pri data)]
-    (verify-fn pub data sig)))
-
-(defn sim-agreement
-  "Simulate key agreement."
-  [gen-fn agreement-fn]
-  (let [[pri1 pub1] (gen-fn)
-        [pri2 pub2] (gen-fn)]
-    (zero? (b/compare
-            (agreement-fn pri1 pub2)
-            (agreement-fn pri2 pub1)))))
 
 (defmulti pub->type
   "Inspect public key type, return keyword."

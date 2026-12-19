@@ -5,6 +5,22 @@
 
 (set! clojure.core/*warn-on-reflection* true)
 
+(defn sim-sign-verify
+  "Simulate sign and verify."
+  [gen-fn sign-fn verify-fn data]
+  (let [[pri pub] (gen-fn)
+        sig (sign-fn pri data)]
+    (verify-fn pub data sig)))
+
+(defn sim-agreement
+  "Simulate key agreement."
+  [gen-fn agreement-fn]
+  (let [[pri1 pub1] (gen-fn)
+        [pri2 pub2] (gen-fn)]
+    (zero? (b/compare
+            (agreement-fn pri1 pub2)
+            (agreement-fn pri2 pub1)))))
+
 (deftest digest-test
   (is (= "5d41402abc4b2a76b9719d911017c592"
          (-> "hello" b/str->bytes crypto/md5 b/bytes->hex)))
@@ -24,17 +40,17 @@
          (b/bytes->hex (crypto/hkdf-expand-sha256 (crypto/hkdf-extract-sha256 (b/str->bytes "hello") (b/str->bytes "world")) (b/str->bytes "info") 16)))))
 
 (deftest ec-test
-  (is (crypto/sim-agreement crypto/secp256r1-gen crypto/secp256r1-agreement))
-  (is (crypto/sim-agreement crypto/secp384r1-gen crypto/secp384r1-agreement))
-  (is (crypto/sim-agreement crypto/secp521r1-gen crypto/secp521r1-agreement))
-  (is (crypto/sim-agreement crypto/x25519-gen crypto/x25519-agreement))
-  (is (crypto/sim-agreement crypto/x448-gen crypto/x448-agreement))
-  (is (crypto/sim-sign-verify crypto/secp256r1-gen crypto/secp256r1-sha256-sign crypto/secp256r1-sha256-verify (b/rand 16)))
-  (is (crypto/sim-sign-verify crypto/secp384r1-gen crypto/secp384r1-sha384-sign crypto/secp384r1-sha384-verify (b/rand 16)))
-  (is (crypto/sim-sign-verify crypto/secp521r1-gen crypto/secp521r1-sha512-sign crypto/secp521r1-sha512-verify (b/rand 16)))
-  (is (crypto/sim-sign-verify crypto/ed25519-gen crypto/ed25519-sign crypto/ed25519-verify (b/rand 16)))
-  (is (crypto/sim-sign-verify crypto/ed448-gen crypto/ed448-sign crypto/ed448-verify (b/rand 16))))
+  (is (sim-agreement crypto/secp256r1-gen crypto/secp256r1-agreement))
+  (is (sim-agreement crypto/secp384r1-gen crypto/secp384r1-agreement))
+  (is (sim-agreement crypto/secp521r1-gen crypto/secp521r1-agreement))
+  (is (sim-agreement crypto/x25519-gen crypto/x25519-agreement))
+  (is (sim-agreement crypto/x448-gen crypto/x448-agreement))
+  (is (sim-sign-verify crypto/secp256r1-gen crypto/secp256r1-sha256-sign crypto/secp256r1-sha256-verify (b/rand 16)))
+  (is (sim-sign-verify crypto/secp384r1-gen crypto/secp384r1-sha384-sign crypto/secp384r1-sha384-verify (b/rand 16)))
+  (is (sim-sign-verify crypto/secp521r1-gen crypto/secp521r1-sha512-sign crypto/secp521r1-sha512-verify (b/rand 16)))
+  (is (sim-sign-verify crypto/ed25519-gen crypto/ed25519-sign crypto/ed25519-verify (b/rand 16)))
+  (is (sim-sign-verify crypto/ed448-gen crypto/ed448-sign crypto/ed448-verify (b/rand 16))))
 
 (deftest rsa-test
-  (is (crypto/sim-sign-verify crypto/rsa-2048-gen crypto/rsa-pkcs1-sha256-sign crypto/rsa-pkcs1-sha256-verify (b/rand 16)))
-  (is (crypto/sim-sign-verify crypto/rsa-2048-gen crypto/rsa-pss-rsae-sha256-sign crypto/rsa-pss-rsae-sha256-verify (b/rand 16))))
+  (is (sim-sign-verify crypto/rsa-2048-gen crypto/rsa-pkcs1-sha256-sign crypto/rsa-pkcs1-sha256-verify (b/rand 16)))
+  (is (sim-sign-verify crypto/rsa-2048-gen crypto/rsa-pss-rsae-sha256-sign crypto/rsa-pss-rsae-sha256-verify (b/rand 16))))
