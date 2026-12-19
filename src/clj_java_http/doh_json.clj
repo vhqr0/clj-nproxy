@@ -9,7 +9,8 @@
   (:require [clojure.core.cache.wrapped :as cachew]
             [clojure.data.json :as json]
             [clj-java-http.core :as http])
-  (:import [java.net URLEncoder]))
+  (:import [java.net URLEncoder]
+           [java.nio.charset StandardCharsets]))
 
 (set! clojure.core/*warn-on-reflection* true)
 
@@ -20,7 +21,7 @@
   ([client opts name type]
    (let [opts (-> opts
                   (assoc :method "GET" :as :string)
-                  (update :uri (partial format "%s?name=%s&type=%s") (URLEncoder/encode name) type)
+                  (update :uri (partial format "%s?name=%s&type=%s") (URLEncoder/encode ^String name StandardCharsets/UTF_8) type)
                   (update :headers assoc "accept" "application/dns-json"))
          response (http/request client opts)
          status (http/response->status response)]

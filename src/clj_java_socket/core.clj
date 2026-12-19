@@ -65,14 +65,15 @@
   "Make ssl socket."
   ^SSLSocket [^String host ^long port ssl-params]
   (let [^SSLSocketFactory fac (SSLSocketFactory/getDefault)
-        ^SSLSocket socket (.createSocket fac host port)]
-    (when-let [{:keys [sni alpn]} ssl-params]
-      (let [^SSLParameters params (.getSSLParameters socket)]
-        (when (some? sni)
-          (.setServerNames params (mapv #(SNIHostName. ^String %) sni)))
-        (when (some? alpn)
-          (.setApplicationProtocols params (object-array alpn)))
-        (.setSSLParameters socket params)))
+        ^SSLSocket socket (.createSocket fac host port)
+        ^SSLParameters params (.getSSLParameters socket)
+        {:keys [sni alpn]} ssl-params]
+    (.setEndpointIdentificationAlgorithm params "HTTPS")
+    (when (some? sni)
+      (.setServerNames params (mapv #(SNIHostName. ^String %) sni)))
+    (when (some? alpn)
+      (.setApplicationProtocols params (into-array String alpn)))
+    (.setSSLParameters socket params)
     socket))
 
 (defn mk-client
@@ -101,7 +102,7 @@
         (when client-auth?
           (.setNeedClientAuth params true))
         (when (some? alpn)
-          (.setApplicationProtocols params (object-array alpn)))
+          (.setApplicationProtocols params (into-array String alpn)))
         (.setSSLParameters server params)))
     server))
 

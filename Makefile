@@ -4,15 +4,15 @@ test:
 
 .PHONY: lint
 lint:
-	clj-kondo --lint src
+	clj-kondo --lint src test
 
 .PHONY: fmtcheck
 fmtcheck:
-	cljfmt check src
+	cljfmt check src test
 
 .PHONY: fmtfix
 fmtfix:
-	cljfmt fix src
+	cljfmt fix src test
 
 .PHONY: compile
 compile:

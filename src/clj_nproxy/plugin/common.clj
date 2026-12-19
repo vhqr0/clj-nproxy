@@ -27,7 +27,7 @@
 
 ;;; hosts
 
-(defmethod server/mk-outbound :hosts [{:keys [outbound hosts]} {:keys [host resolved-host] :as client} callback]
+(defmethod server/mk-outbound :hosts [{:keys [outbound hosts]} client callback]
   (let [resolved-host (when (nil? (:resolved-host client))
                         (when-let [addrs (get hosts (:host client))]
                           (if (string? addrs)
