@@ -1,7 +1,7 @@
 (ns clj-nproxy.http
   "HTTP proxy / Websocket net impl."
   (:require [clojure.string :as str]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.net :as net])

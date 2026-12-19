@@ -2,7 +2,7 @@
   "HTTP/WebSocket client wrapper over JDK java.net.http."
   (:require [clojure.core.cache.wrapped :as cachew]
             [clojure.data.json :as json]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.net :as net])
   (:import [java.util Optional]

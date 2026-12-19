@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_bytes.core.java;
 
 import java.security.SecureRandom;
 import java.util.Arrays;

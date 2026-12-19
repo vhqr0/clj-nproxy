@@ -1,6 +1,6 @@
 (ns clj-nproxy.vmess-test
   (:require [clojure.test :refer [deftest is]]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.net :as net]
             [clj-nproxy.vmess :as vmess]))

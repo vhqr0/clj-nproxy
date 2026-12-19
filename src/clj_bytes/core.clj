@@ -1,7 +1,7 @@
-(ns clj-nproxy.bytes
+(ns clj-bytes.core
   "Bytes utils."
   (:refer-clojure :exclude [compare cat reverse rand])
-  (:import [clj_nproxy.java BytesUtils]))
+  (:import [clj_bytes.core.java BytesUtils]))
 
 (set! clojure.core/*warn-on-reflection* true)
 

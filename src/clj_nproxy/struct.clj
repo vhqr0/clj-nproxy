@@ -1,7 +1,7 @@
 (ns clj-nproxy.struct
   "Structure IO utils."
   (:refer-clojure :exclude [flush keys])
-  (:require [clj-nproxy.bytes :as b])
+  (:require [clj-bytes.core :as b])
   (:import [java.util.concurrent StructuredTaskScope StructuredTaskScope$Joiner]
            [java.io Closeable InputStream OutputStream BufferedInputStream BufferedOutputStream PipedInputStream PipedOutputStream]
            [clj_nproxy.java

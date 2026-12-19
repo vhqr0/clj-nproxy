@@ -3,7 +3,7 @@
   - vmess legacy: https://github.com/v2fly/v2fly-github-io/blob/master/docs/developer/protocols/vmess.md
   - vmess aead: https://github.com/v2fly/v2fly-github-io/issues/20/"
   (:require [clojure.string :as str]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.net :as net])

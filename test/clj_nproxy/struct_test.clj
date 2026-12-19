@@ -1,6 +1,6 @@
 (ns clj-nproxy.struct-test
   (:require [clojure.test :refer [deftest is]]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]))
 
 (deftest wrap-many-struct-test

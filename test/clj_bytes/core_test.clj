@@ -1,6 +1,6 @@
-(ns clj-nproxy.bytes-test
+(ns clj-bytes.core-test
   (:require [clojure.test :refer [deftest is]]
-            [clj-nproxy.bytes :as b]))
+            [clj-bytes.core :as b]))
 
 (deftest cat-test
   (is (= [1 2 3 2 3 4]

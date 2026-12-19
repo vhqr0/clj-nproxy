@@ -1,6 +1,6 @@
 (ns clj-nproxy.crypto.ecformat-test
   (:require [clojure.test :refer [deftest is]]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.crypto.ecformat :as ecf]))
 

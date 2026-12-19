@@ -1,7 +1,7 @@
 (ns clj-nproxy.experiment.tls13-test
   (:require [clojure.test :refer [deftest testing is]]
             [clojure.java.io :as io]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.crypto.keystore :as ks]
             [clj-nproxy.experiment.tls13 :as tls13]))

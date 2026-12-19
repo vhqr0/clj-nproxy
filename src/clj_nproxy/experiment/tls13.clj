@@ -2,7 +2,7 @@
   "TLS 1.3 impl.
   https://www.rfc-editor.org/rfc/rfc8446"
   (:require [clojure.set :as set]
-            [clj-nproxy.bytes :as b]
+            [clj-bytes.core :as b]
             [clj-nproxy.struct :as st]
             [clj-nproxy.crypto :as crypto]
             [clj-nproxy.crypto.ecformat :as ecf]

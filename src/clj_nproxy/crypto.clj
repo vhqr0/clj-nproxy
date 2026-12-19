@@ -1,6 +1,6 @@
 (ns clj-nproxy.crypto
   "Java crypto wrapper."
-  (:require [clj-nproxy.bytes :as b])
+  (:require [clj-bytes.core :as b])
   (:import [java.security MessageDigest Signature PublicKey PrivateKey KeyPair KeyPairGenerator AlgorithmParameters]
            [java.security.spec AlgorithmParameterSpec NamedParameterSpec ECGenParameterSpec ECParameterSpec RSAKeyGenParameterSpec PSSParameterSpec MGF1ParameterSpec]
            [java.security.interfaces ECPublicKey XECPublicKey EdECPublicKey RSAPublicKey]
