@@ -253,6 +253,12 @@
     (.fork scope ^Runnable #(copy (:input-stream server) (:output-stream client)))
     (.join scope)))
 
+(defn mk-null-stream
+  "Make null stream, read nothing and discard all written."
+  []
+  {:input-stream (InputStream/nullInputStream)
+   :output-stream (OutputStream/nullOutputStream)})
+
 (defn sim-conn
   "Simulate connection on internal pipe stream."
   [client-proc server-proc]

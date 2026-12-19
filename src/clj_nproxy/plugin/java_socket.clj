@@ -10,8 +10,3 @@
 
 (defmethod server/mk-net-server :tcp [opts callback]
   (socket/mk-server opts callback))
-
-;;; resolve
-
-(defmethod server/resolve :system [_opts host]
-  (socket/get-host-addr host))

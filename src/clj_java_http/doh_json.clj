@@ -1,4 +1,4 @@
-(ns clj-doh-json.core
+(ns clj-java-http.doh-json
   "DNS over HTTPS JSON API client.
   - https://dns.google/resolve (https://8.8.8.8/resolve)
   - https://cloudflare-dns.com/dns-query (https://1.1.1.1/dns-query)

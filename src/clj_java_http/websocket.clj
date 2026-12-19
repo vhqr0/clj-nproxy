@@ -1,9 +1,8 @@
 (ns clj-java-http.websocket
   "WebSocket client wrapper over JDK java.net.http."
   (:require [clj-java-http.core :as http])
-  (:import [java.util.concurrent CompletableFuture BlockingQueue LinkedBlockingQueue]
-           [java.net.http HttpClient WebSocket WebSocket$Builder WebSocket$Listener]
-           [clj_java_http.websocket.java QueuedWebSocketListener QueuedWebSocketListener$Message]))
+  (:import [java.util.concurrent CompletableFuture]
+           [java.net.http HttpClient WebSocket$Builder WebSocket$Listener]))
 
 (set! clojure.core/*warn-on-reflection* true)
 
@@ -39,23 +38,3 @@
          (websocket-builder-apply-sub-protocols opts)
          (websocket-builder-apply-timeout opts)
          (.buildAsync (http/as-uri uri) listener)))))
-
-;;; queued
-
-(defn queued-websocket-connect
-  "Connect websocket with a queued listener, block until connected.
-  Return {:keys [websocket queue]}, take received messages via queue-take."
-  ([opts]
-   (queued-websocket-connect (http/->client opts) opts))
-  ([^HttpClient client {:keys [queue-size] :or {queue-size 4096} :as opts}]
-   (let [queue (LinkedBlockingQueue. (int queue-size))
-         listener (QueuedWebSocketListener. queue)
-         ^WebSocket websocket @(websocket-connect client (assoc opts :listener listener))]
-     {:websocket websocket :queue queue})))
-
-(defn queue-take
-  "Take next message data from queue, block until available.
-  Return String for text, bytes for binary, nil on close or error."
-  [^BlockingQueue queue]
-  (let [^QueuedWebSocketListener$Message message (.take queue)]
-    (.data message)))
