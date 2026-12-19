@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_vmess.core.java;
 
 public final class Shake128 {
   private static final int RATE = 168; // (1600 - 2 * 128) / 8

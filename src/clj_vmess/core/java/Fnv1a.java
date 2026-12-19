@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_vmess.core.java;
 
 public final class Fnv1a {
   private Fnv1a() {}

@@ -1,4 +1,4 @@
-package clj_nproxy.java;
+package clj_vmess.core.java;
 
 import java.util.Arrays;
 

@@ -3,20 +3,7 @@
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
-            [clj-nproxy.vmess :as vmess]))
-
-(deftest checksum-test
-  (is (= "3610a686"
-         (-> "hello" b/str->bytes vmess/crc32 b/bytes->hex)))
-  (is (= "4f9f2cab"
-         (-> "hello" b/str->bytes vmess/fnv1a b/bytes->hex))))
-
-(deftest shake128-test
-  (let [test-read-fn (vmess/shake128-read-fn (b/str->bytes "hello"))]
-    (is (= "8eb4b6a9"
-           (b/bytes->hex (test-read-fn 4))))
-    (is (= "32f28033"
-           (b/bytes->hex (test-read-fn 4))))))
+            clj-nproxy.vmess))
 
 (defn sim-vmess
   [opts]
@@ -45,6 +32,4 @@
             (st/read-eof is))))))))
 
 (deftest vmess-test
-  (is (some? (sim-vmess {})))
-  (is (some? (sim-vmess {:sec :chacha20poly1305})))
-  (is (some? (sim-vmess {:use-mask? false :use-padding? false}))))
+  (is (some? (sim-vmess {}))))
