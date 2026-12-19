@@ -1,4 +1,4 @@
-(ns clj-nproxy.tcp
+(ns clj-nproxy.net.java-socket
   "TCP net impl."
   (:require [clj-java-socket.core :as socket]
             [clj-nproxy.net :as net]))

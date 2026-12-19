@@ -1,9 +1,9 @@
-(ns clj-nproxy.http-test
+(ns clj-nproxy.net.http-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
-            clj-nproxy.http))
+            clj-nproxy.net.http))
 
 (deftest http-test
   (is (some? (st/sim-conn

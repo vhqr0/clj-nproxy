@@ -2,11 +2,13 @@
   "Command line interface."
   (:require [clj-nproxy.server :as server]
             [clj-nproxy.config :as config]
-            clj-nproxy.tcp
-            clj-nproxy.http
-            clj-nproxy.socks5
-            clj-nproxy.vmess
-            clj-nproxy.httpclient))
+            clj-nproxy.net.java-socket
+            clj-nproxy.net.java-http
+            clj-nproxy.net.doh-json
+            clj-nproxy.net.http
+            clj-nproxy.net.socks5
+            clj-nproxy.net.vmess
+            clj-nproxy.net.tls13))
 
 (set! clojure.core/*warn-on-reflection* true)
 

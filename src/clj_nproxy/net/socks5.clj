@@ -1,4 +1,4 @@
-(ns clj-nproxy.socks5
+(ns clj-nproxy.net.socks5
   "Socks5 and trojan proxy impl.
   trojan: https://trojan-gfw.github.io/trojan/protocol"
   (:require [clj-bytes.core :as b]

@@ -1,17 +1,14 @@
-(ns clj-nproxy.httpclient
-  "HTTP/WebSocket client net impl."
+(ns clj-nproxy.net.java-http
+  "Java HTTP client websocket net impl."
   (:require [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-java-http.core :as http]
             [clj-java-http.websocket :as ws]
-            [clj-doh-json.core :as doh]
             [clj-nproxy.net :as net])
   (:import [java.nio ByteBuffer]
            [java.net.http WebSocket]))
 
 (set! clojure.core/*warn-on-reflection* true)
-
-;;; websocket
 
 (defn queue->read-fn
   [queue]
@@ -34,15 +31,3 @@
 
 (defmethod net/edn->net-client-opts :ws [opts]
   (assoc opts :client (delay (http/->client opts))))
-
-;;; doh-json
-
-(defmethod net/resolve :doh-json [{:keys [client doh-cache doh-type] :or {doh-type "A"} :as opts} host]
-  (let [response (doh/cached-request doh-cache (force client) opts host doh-type)
-        addrs (doh/response->addrs response doh-type)]
-    (if (seq addrs)
-      (rand-nth addrs)
-      (throw (ex-info "doh no answers" {:reason ::doh-no-answers :result response})))))
-
-(defmethod net/edn->resolve-opts :doh-json [{:keys [doh-ttl-ms] :or {doh-ttl-ms 30000} :as opts}]
-  (assoc opts :client (delay (http/->client opts)) :doh-cache (doh/mk-cache doh-ttl-ms)))

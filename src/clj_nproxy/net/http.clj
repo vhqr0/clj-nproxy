@@ -1,4 +1,4 @@
-(ns clj-nproxy.http
+(ns clj-nproxy.net.http
   "HTTP proxy / Websocket net impl."
   (:require [clojure.string :as str]
             [clj-bytes.core :as b]

@@ -1,8 +1,8 @@
-(ns clj-nproxy.socks5-test
+(ns clj-nproxy.net.socks5-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
-            [clj-nproxy.socks5 :as socks5]))
+            [clj-nproxy.net.socks5 :as socks5]))
 
 (deftest trojan-auth-test
   (is (= "ea09ae9cc6768c50fcee903ed054556e5bfc8347907f12598aa24193"

@@ -1,4 +1,4 @@
-(ns clj-nproxy.vmess
+(ns clj-nproxy.net.vmess
   "Vmess proxy net impl."
   (:require [clj-vmess.core :as vmess]
             [clj-nproxy.net :as net]))

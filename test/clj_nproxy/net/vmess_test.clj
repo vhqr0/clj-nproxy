@@ -1,9 +1,9 @@
-(ns clj-nproxy.vmess-test
+(ns clj-nproxy.net.vmess-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-nproxy.net :as net]
-            clj-nproxy.vmess))
+            clj-nproxy.net.vmess))
 
 (defn sim-vmess
   [opts]
