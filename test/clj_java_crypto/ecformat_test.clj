@@ -1,8 +1,8 @@
-(ns clj-nproxy.crypto.ecformat-test
+(ns clj-java-crypto.ecformat-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.core :as b]
-            [clj-nproxy.crypto :as crypto]
-            [clj-nproxy.crypto.ecformat :as ecf]))
+            [clj-java-crypto.core :as crypto]
+            [clj-java-crypto.ecformat :as ecf]))
 
 (defn sim-agreement
   "Simulate key agreement."

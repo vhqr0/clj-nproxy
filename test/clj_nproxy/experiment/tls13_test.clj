@@ -3,7 +3,7 @@
             [clojure.java.io :as io]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
-            [clj-nproxy.crypto.keystore :as ks]
+            [clj-java-crypto.keystore :as ks]
             [clj-nproxy.experiment.tls13 :as tls13]))
 
 (deftest uint24-test

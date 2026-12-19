@@ -1,7 +1,7 @@
-(ns clj-nproxy.crypto-test
+(ns clj-java-crypto.core-test
   (:require [clojure.test :refer [deftest is]]
             [clj-bytes.core :as b]
-            [clj-nproxy.crypto :as crypto]))
+            [clj-java-crypto.core :as crypto]))
 
 (set! clojure.core/*warn-on-reflection* true)
 

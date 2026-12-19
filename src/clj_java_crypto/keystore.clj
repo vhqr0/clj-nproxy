@@ -1,4 +1,4 @@
-(ns clj-nproxy.crypto.keystore
+(ns clj-java-crypto.keystore
   "Common key store format."
   (:import [java.util Iterator Enumeration]
            [java.io InputStream ByteArrayInputStream]

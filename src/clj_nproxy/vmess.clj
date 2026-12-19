@@ -5,7 +5,7 @@
   (:require [clojure.string :as str]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
-            [clj-nproxy.crypto :as crypto]
+            [clj-java-crypto.core :as crypto]
             [clj-nproxy.net :as net])
   (:import [java.util.zip CRC32]
            [java.io InputStream OutputStream ByteArrayInputStream]

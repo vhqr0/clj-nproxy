@@ -4,9 +4,9 @@
   (:require [clojure.set :as set]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
-            [clj-nproxy.crypto :as crypto]
-            [clj-nproxy.crypto.ecformat :as ecf]
-            [clj-nproxy.crypto.keystore :as ks])
+            [clj-java-crypto.core :as crypto]
+            [clj-java-crypto.ecformat :as ecf]
+            [clj-java-crypto.keystore :as ks])
   (:import [java.io InputStream OutputStream]
            [java.security PrivateKey PublicKey]))
 

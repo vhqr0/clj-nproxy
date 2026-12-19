@@ -1,7 +1,7 @@
-(ns clj-nproxy.crypto.ecformat
+(ns clj-java-crypto.ecformat
   "Raw ec key format."
   (:require [clj-bytes.core :as b]
-            [clj-nproxy.crypto :as crypto])
+            [clj-java-crypto.core :as crypto])
   (:import [java.security KeyFactory]
            [java.security.spec ECPoint ECPublicKeySpec XECPublicKeySpec NamedParameterSpec]
            [java.security.interfaces ECPublicKey XECPublicKey]))

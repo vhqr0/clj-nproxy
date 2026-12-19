@@ -1,4 +1,4 @@
-(ns clj-nproxy.crypto
+(ns clj-java-crypto.core
   "Java crypto wrapper."
   (:require [clj-bytes.core :as b])
   (:import [java.security MessageDigest Signature PublicKey PrivateKey KeyPair KeyPairGenerator AlgorithmParameters]

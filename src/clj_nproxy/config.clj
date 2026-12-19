@@ -3,7 +3,7 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clj-bytes.struct :as st]
-            [clj-nproxy.crypto.keystore :as ks]))
+            [clj-java-crypto.keystore :as ks]))
 
 (set! clojure.core/*warn-on-reflection* true)
 
