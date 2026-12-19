@@ -1,11 +1,11 @@
-(ns clj-nproxy.net.http
+(ns clj-nproxy.plugin.http
   "HTTP proxy / Websocket net impl."
   (:require [clojure.string :as str]
             [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-bytes.struct.http :as http]
             [clj-ws.core :as ws]
-            [clj-nproxy.net :as net])
+            [clj-nproxy.server :as server])
   (:import [java.io InputStream OutputStream ByteArrayInputStream SequenceInputStream]
            [clj_ws.core.java WSFrame]))
 
@@ -46,7 +46,7 @@
 
 ;;; proxy
 
-(defmethod net/mk-proxy-client :http [server {:keys [headers]} host port callback]
+(defmethod server/mk-proxy-client :http [server {:keys [headers]} host port callback]
   (let [{is :input-stream os :output-stream} server
         hostport (http/pack-hostport host port)
         headers (merge {"host" hostport} headers)]
@@ -55,7 +55,7 @@
     (let [resp (-> (st/read-struct http/st-http-resp is) valid-version (valid-status "200"))]
       (callback (assoc server :http/resp resp)))))
 
-(defmethod net/mk-proxy-server :http [client _opts callback]
+(defmethod server/mk-proxy-server :http [client _opts callback]
   (let [{is :input-stream os :output-stream} client
         {:keys [method] :as req} (-> (st/read-struct http/st-http-req is) valid-version)]
     (if (= "connect" (str/lower-case method))
@@ -151,14 +151,14 @@
    :input-stream (websocket->input-stream websocket)
    :output-stream (websocket->output-stream websocket)})
 
-(defmethod net/mk-wrap-client :ws [server opts callback]
+(defmethod server/mk-wrap-client :ws [server opts callback]
   (callback
    (merge
     server
     (websocket->stream
      (mk-client-websocket server opts)))))
 
-(defmethod net/mk-wrap-server :ws [client opts callback]
+(defmethod server/mk-wrap-server :ws [client opts callback]
   (callback
    (merge
     client

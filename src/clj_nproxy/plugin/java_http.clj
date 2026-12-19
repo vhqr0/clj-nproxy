@@ -1,10 +1,10 @@
-(ns clj-nproxy.net.java-http
+(ns clj-nproxy.plugin.java-http
   "Java HTTP client websocket net impl."
   (:require [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-java-http.core :as http]
             [clj-java-http.websocket :as ws]
-            [clj-nproxy.net :as net])
+            [clj-nproxy.server :as server])
   (:import [java.nio ByteBuffer]
            [java.net.http WebSocket]))
 
@@ -19,7 +19,7 @@
           (recur)
           data)))))
 
-(defmethod net/mk-net-client :ws [{:keys [client uri] :as opts} callback]
+(defmethod server/mk-net-client :ws [{:keys [client uri] :as opts} callback]
   (let [{:keys [^WebSocket websocket queue]} (ws/queued-websocket-connect (force client) opts)
         read-fn (queue->read-fn queue)
         write-fn (fn [b] @(.sendBinary websocket (ByteBuffer/wrap (bytes b)) true))
@@ -29,5 +29,5 @@
                  :input-stream (st/read-fn->buffered-input-stream read-fn)
                  :output-stream (st/write-fn->buffered-output-stream write-fn close-fn)}))))
 
-(defmethod net/edn->net-client-opts :ws [opts]
+(defmethod server/edn->net-client-opts :ws [opts]
   (assoc opts :client (delay (http/->client opts))))

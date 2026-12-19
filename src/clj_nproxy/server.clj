@@ -1,12 +1,92 @@
 (ns clj-nproxy.server
   "Proxy server."
+  (:refer-clojure :exclude [resolve])
   (:require [clojure.string :as str]
-            [clj-bytes.struct :as st]
-            [clj-nproxy.net :as net])
+            [clj-bytes.struct :as st])
   (:import [java.util.logging Logger Level]
            [java.io InputStream OutputStream]))
 
 (set! clojure.core/*warn-on-reflection* true)
+
+;;; net
+
+(defmulti mk-net-client
+  "Make net client based on options, block until callback finished.
+  callback: accept {:keys [input-stream output-stream]}"
+  (fn [opts _callback] (:type opts)))
+
+(defmulti mk-net-server
+  "Make net server based on options, return closeable object.
+  callback: accept {:keys [input-stream output-stream]}"
+  (fn [opts _callback] (:type opts)))
+
+(defmulti mk-wrap-client
+  "Make wrap client based on options, block until callback finished.
+  callback: accept {:keys [input-stream output-stream]}"
+  (fn [_server opts _callback] (:type opts)))
+
+(defmulti mk-wrap-server
+  "Make wrap server based on options, block until callback finished.
+  callback: accept {:keys [input-stream output-stream]}"
+  (fn [_client opts _callback] (:type opts)))
+
+(defmulti mk-proxy-client
+  "Make proxy client based on options, block until callback finished.
+  callback: accept {:keys [input-stream output-stream]}"
+  (fn [_server opts _host _port _callback] (:type opts)))
+
+(defmulti mk-proxy-server
+  "Make proxy server based on options, block until callback finished.
+  callback: accept {:keys [input-stream output-stream host port]}"
+  (fn [_client opts _callback] (:type opts)))
+
+(defmulti resolve
+  "Resolve host based on options, return resolved host."
+  (fn [opts _host] (:type opts)))
+
+(defmulti edn->net-client-opts :type)
+(defmulti edn->net-server-opts :type)
+(defmethod edn->net-client-opts :default [opts] opts)
+(defmethod edn->net-server-opts :default [opts] opts)
+
+(defmulti edn->wrap-client-opts :type)
+(defmulti edn->wrap-server-opts :type)
+(defmethod edn->wrap-client-opts :default [opts] opts)
+(defmethod edn->wrap-server-opts :default [opts] opts)
+
+(defmulti edn->proxy-client-opts :type)
+(defmulti edn->proxy-server-opts :type)
+(defmethod edn->proxy-client-opts :default [opts] opts)
+(defmethod edn->proxy-server-opts :default [opts] opts)
+
+(defmulti edn->resolve-opts :type)
+(defmethod edn->resolve-opts :default [opts] opts)
+
+;;; wrap
+
+(defmethod mk-net-client :wrap [{:keys [net-opts wrap-opts]} callback]
+  (mk-net-client
+   net-opts
+   (fn [server]
+     (mk-wrap-client server wrap-opts callback))))
+
+(defmethod mk-net-server :wrap [{:keys [net-opts wrap-opts]} callback]
+  (mk-net-server
+   net-opts
+   (fn [client]
+     (mk-wrap-server client wrap-opts callback))))
+
+(defmethod edn->net-client-opts :wrap [opts]
+  (-> opts
+      (update :net-opts edn->net-client-opts)
+      (update :wrap-opts edn->wrap-client-opts)))
+
+(defmethod edn->net-server-opts :wrap [opts]
+  (-> opts
+      (update :net-opts edn->net-server-opts)
+      (update :wrap-opts edn->wrap-server-opts)))
+
+;;; server
 
 (defmulti mk-inbound
   "Make proxy inbound based on options, return closeable object.
@@ -35,42 +115,42 @@
 ;;; direct
 
 (defmethod mk-outbound :direct [_opts {:keys [host resolved-host port]} callback]
-  (net/mk-net-client {:type :tcp :host (or resolved-host host) :port port} callback))
+  (mk-net-client {:type :tcp :host (or resolved-host host) :port port} callback))
 
 ;;; redirect
 
 (defmethod mk-inbound :redirect [{:keys [net-opts host port]} callback]
-  (net/mk-net-server
+  (mk-net-server
    net-opts
    (fn [net-client]
      (callback (merge net-client {:host host :port port})))))
 
 (defmethod edn->inbound-opts :redirect [opts]
-  (update opts :net-opts net/edn->net-server-opts))
+  (update opts :net-opts edn->net-server-opts))
 
 ;;; proxy
 
 (defmethod mk-inbound :proxy [{:keys [net-opts proxy-opts]} callback]
-  (net/mk-net-server
+  (mk-net-server
    net-opts
    (fn [client]
-     (net/mk-proxy-server client proxy-opts callback))))
+     (mk-proxy-server client proxy-opts callback))))
 
 (defmethod mk-outbound :proxy [{:keys [net-opts proxy-opts]} {:keys [host resolved-host port]} callback]
-  (net/mk-net-client
+  (mk-net-client
    net-opts
    (fn [server]
-     (net/mk-proxy-client server proxy-opts (or resolved-host host) port callback))))
+     (mk-proxy-client server proxy-opts (or resolved-host host) port callback))))
 
 (defmethod edn->inbound-opts :proxy [opts]
   (-> opts
-      (update :net-opts net/edn->net-server-opts)
-      (update :proxy-opts net/edn->proxy-server-opts)))
+      (update :net-opts edn->net-server-opts)
+      (update :proxy-opts edn->proxy-server-opts)))
 
 (defmethod edn->outbound-opts :proxy [opts]
   (-> opts
-      (update :net-opts net/edn->net-client-opts)
-      (update :proxy-opts net/edn->proxy-client-opts)))
+      (update :net-opts edn->net-client-opts)
+      (update :proxy-opts edn->proxy-client-opts)))
 
 ;;; multi
 
@@ -133,13 +213,13 @@
 (defmethod mk-outbound :resolve [{:keys [outbound resolve-opts]} client callback]
   (let [client (cond-> client
                  (nil? (:resolved-host client))
-                 (assoc :resolved-host (net/resolve resolve-opts (:host client))))]
+                 (assoc :resolved-host (resolve resolve-opts (:host client))))]
     (mk-outbound outbound client callback)))
 
 (defmethod edn->outbound-opts :resolve [opts]
   (-> opts
       (update :outbound edn->outbound-opts)
-      (update :resolve-opts net/edn->resolve-opts)))
+      (update :resolve-opts edn->resolve-opts)))
 
 ;;; hosts
 

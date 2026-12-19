@@ -1,10 +1,10 @@
-(ns clj-nproxy.net.socks5
+(ns clj-nproxy.plugin.socks5
   "Socks5 and trojan proxy impl.
   trojan: https://trojan-gfw.github.io/trojan/protocol"
   (:require [clj-bytes.core :as b]
             [clj-bytes.struct :as st]
             [clj-java-crypto.core :as crypto]
-            [clj-nproxy.net :as net])
+            [clj-nproxy.server :as server])
   (:import [java.net InetAddress]))
 
 (set! clojure.core/*warn-on-reflection* true)
@@ -111,7 +111,7 @@
     req
     (throw (ex-info "invalid cmd" {:reason ::invalid-cmd :cmd cmd}))))
 
-(defmethod net/mk-proxy-client :socks5 [server opts host port callback]
+(defmethod server/mk-proxy-client :socks5 [server opts host port callback]
   (let [{is :input-stream os :output-stream} server]
     ;; auth
     (let [{:keys [auth]} opts
@@ -134,7 +134,7 @@
     (-> (st/read-struct st-socks5-resp is) valid-socks5-ver valid-socks5-status)
     (callback server)))
 
-(defmethod net/mk-proxy-server :socks5 [client opts callback]
+(defmethod server/mk-proxy-server :socks5 [client opts callback]
   (let [{is :input-stream os :output-stream} client]
     ;; auth
     (let [{:keys [auth]} opts
@@ -182,13 +182,13 @@
     req
     (throw (ex-info "addr surplus" {:reason ::addr-surplus}))))
 
-(defmethod net/mk-proxy-client :trojan [server {:keys [auth]} host port callback]
+(defmethod server/mk-proxy-client :trojan [server {:keys [auth]} host port callback]
   (let [{os :output-stream} server]
     (st/write-struct st-trojan-req os {:auth auth :cmd 1 :addr {:atype 3 :host host :port port} :rsv ""})
     (st/flush os)
     (callback server)))
 
-(defmethod net/mk-proxy-server :trojan [client {:keys [auth]} callback]
+(defmethod server/mk-proxy-server :trojan [client {:keys [auth]} callback]
   (let [{is :input-stream} client
         {:keys [addr]} (-> (st/read-struct st-trojan-req is) (valid-trojan-auth auth) valid-socks5-cmd valid-trojan-rsv)
         {:keys [host port]} addr]
@@ -206,5 +206,5 @@
     (some? password)
     (assoc :auth (trojan-auth password))))
 
-(defmethod net/edn->proxy-client-opts :trojan [opts] (edn->trojan-opts opts))
-(defmethod net/edn->proxy-server-opts :trojan [opts] (edn->trojan-opts opts))
+(defmethod server/edn->proxy-client-opts :trojan [opts] (edn->trojan-opts opts))
+(defmethod server/edn->proxy-server-opts :trojan [opts] (edn->trojan-opts opts))
